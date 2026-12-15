@@ -91,11 +91,19 @@ a{color:#FFD77A;text-decoration:none}
 body.wait #tap{display:flex}
 @keyframes pl{0%{box-shadow:0 0 0 0 rgba(255,178,62,.7)}100%{box-shadow:0 0 0 18px rgba(255,178,62,0)}}
 
+
+#mu{gap:2px!important;padding:3px!important;right:10px!important;bottom:10px!important}
+#ml,#eq{display:none!important}
+#mp{min-width:38px!important;min-height:38px!important;width:38px;height:38px}
+#mx{min-width:28px!important;min-height:28px!important;width:28px;height:28px;font-size:18px!important}
+@keyframes ring{0%{box-shadow:0 0 0 0 rgba(255,178,62,.8)}100%{box-shadow:0 0 0 10px rgba(255,178,62,0)}}
+#mu.play #mp{animation:ring 1.6s ease-out infinite}
+#tap{top:max(12px,env(safe-area-inset-top,0px))!important;bottom:auto!important;font-size:14px!important;padding:7px 14px!important}
 </style>
 </head>
 <body>
 <audio id="au" src="Chalisa.mp3.mp3" preload="auto"></audio>
-<div id="mu" role="region" aria-label="હનુમાન ચાલીસા સંગીત"><button id="mp" type="button" aria-label="સંગીત ચાલુ / બંધ"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path id="mpi" d="M7 4l13 8-13 8z" fill="#2a0804"></path></svg></button><span id="ml">હનુમાન ચાલીસા</span><span id="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><button id="mx" type="button" aria-label="સંગીત બંધ કરો">×</button></div>
+<div id="mu" role="region" aria-label="હનુમાન ચાલીસા સંગીત"><button id="mp" type="button" aria-label="સંગીત ચાલુ / બંધ"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path id="mpi" d="M7 4l13 8-13 8z" fill="#2a0804"></path></svg></button><span id="ml">હનુમાન ચાલીસા</span><span id="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><button id="mx" type="button" aria-label="અવાજ બંધ / ચાલુ" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="#FFD77A"></path><path id="mxw" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="#FFD77A" stroke-width="2" fill="none" stroke-linecap="round"></path><path id="mxs" d="M16 9l6 6M22 9l-6 6" stroke="#FFD77A" stroke-width="2" stroke-linecap="round" style="display:none"></path></svg></button></div>
 <div id="tap" role="status"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="#FFC94A"></path><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="#FFC94A" stroke-width="2" fill="none" stroke-linecap="round"></path></svg>સ્ક્રીન પર ટેપ કરો – હનુમાન ચાલીસા શરૂ થશે</div>
 <div id="wrap"><div id="stage"><div id="card">
 
@@ -287,7 +295,7 @@ const show=()=>{if(!closed){mu.classList.add('on');if(au.paused&&!started)docume
 au.addEventListener('error',()=>{mu.classList.remove('on')});
 au.addEventListener('play',ui);au.addEventListener('pause',ui);au.addEventListener('ended',ui);
 document.getElementById('mp').addEventListener('click',e=>{e.stopPropagation();closed=false;au.paused?tryPlay():au.pause()});
-document.getElementById('mx').addEventListener('click',e=>{e.stopPropagation();closed=true;document.body.classList.remove('wait');au.pause();mu.classList.remove('on')});
+document.getElementById('mx').addEventListener('click',e=>{e.stopPropagation();au.muted=!au.muted;const m=au.muted;document.getElementById('mxw').style.display=m?'none':'';document.getElementById('mxs').style.display=m?'':'none';e.currentTarget.setAttribute('aria-pressed',m?'true':'false');if(au.paused&&!m)tryPlay()});
 const first=()=>{tryPlay();['pointerdown','touchstart','keydown'].forEach(ev=>removeEventListener(ev,first))};
 ['pointerdown','touchstart','keydown'].forEach(ev=>addEventListener(ev,first,{passive:true}));
 tryPlay();
