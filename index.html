@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>મારુતિ યજ્ઞ અને ચોર્યાસી – જીવંત કાર્ડ</title>
-<meta name="claude:search" content="A live, gently animated Gujarati invitation card for a Maruti Yagna and Chorasi feast at a Hanumanji temple. Ram names circle slowly around the Hanumanji photo, the havan fire, diyas and food thali glow and flicker, and temple bells sway. Ram names travel slowly around the gold border, and opening it lets 108 Ram names gather around the Hanumanji photo. Faint rows of Ram names drift in the background. Tap buttons to call, open the map, add the date to a calendar or open the Hanuman Chalisa.">
+<meta name="claude:search" content="A live, gently animated Gujarati invitation card for a Maruti Yagna and Chorasi feast at a Hanumanji temple. Ram names circle slowly around the Hanumanji photo, the havan fire, diyas and food thali glow and flicker, and temple bells sway. Ram names travel slowly around the gold border, and opening it lets 108 Ram names gather around the Hanumanji photo. Faint rows of Ram names drift in the background, and a small corner control plays or stops the Hanuman Chalisa. Tap buttons to call, open the map, add the date to a calendar or open the Hanuman Chalisa.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhai+2:wght@500;600;700;800&family=Rasa:wght@500;600;700&family=Tiro+Devanagari+Sanskrit&family=Yatra+One&display=swap">
 <style>
@@ -54,10 +54,25 @@ a{color:#FFD77A;text-decoration:none}
 .v.on{background:linear-gradient(180deg,#7a2a08,#4a1006);color:#FFE68A;box-shadow:0 0 0 2px rgba(255,201,74,.45)}
 .yt{display:flex;justify-content:center;margin-top:12px}
 .yt a{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:999px;border:2px solid #E9B949;font:800 17px 'Baloo Bhai 2',sans-serif;color:#FFD77A}
+
+#mu{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));z-index:60;display:none;align-items:center;gap:8px;padding:6px 8px 6px 6px;border:2px solid #E9B949;border-radius:999px;background:rgba(42,8,4,.94);box-shadow:0 8px 24px rgba(0,0,0,.55);font-family:'Baloo Bhai 2',sans-serif}
+#mu.on{display:flex}
+#mu button{min-width:44px;min-height:44px;border-radius:50%;border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+#mp{background:#FF8A1F}
+#mx{background:transparent;color:#FFD77A;font-size:22px;line-height:1}
+#mu button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#ml{color:#FFE68A;font-weight:700;font-size:15px;white-space:nowrap}
+#eq{display:inline-flex;gap:2px;align-items:flex-end;height:16px}
+#eq i{width:3px;background:#FFC94A;border-radius:1px;height:4px}
+#mu.play #eq i{animation:eq .9s ease-in-out infinite}
+#eq i:nth-child(2){animation-delay:.2s}#eq i:nth-child(3){animation-delay:.4s}#eq i:nth-child(4){animation-delay:.1s}
+@keyframes eq{0%,100%{height:4px}50%{height:16px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<audio id="au" src="chalisa.mp3" preload="auto"></audio>
+<div id="mu" role="region" aria-label="હનુમાન ચાલીસા સંગીત"><button id="mp" type="button" aria-label="સંગીત ચાલુ / બંધ"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path id="mpi" d="M7 4l13 8-13 8z" fill="#2a0804"></path></svg></button><span id="ml">હનુમાન ચાલીસા</span><span id="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><button id="mx" type="button" aria-label="સંગીત બંધ કરો">×</button></div>
 <div id="wrap"><div id="stage"><div id="card">
 
 <div style="position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #2a0804; font-family: 'Rasa', serif; color: #FFF3DC">
@@ -238,10 +253,23 @@ orbit(0);
 const lyr=document.getElementById('lyr');
 if(lyr)lyr.innerHTML=V.map(v=>`<p class="v">${v[0]?`<b>${v[0]}</b>`:''}${v[1]}<br>${v[2]}</p>`).join('');
 const vs=lyr?[...lyr.children]:[],rc=document.getElementById('rc');
+
+const au=document.getElementById('au'),mu=document.getElementById('mu'),mpi=document.getElementById('mpi');
+let closed=false;
+function ui(){const p=!au.paused;mu.classList.toggle('play',p);mpi.setAttribute('d',p?'M6 4h4v16H6zM14 4h4v16h-4z':'M7 4l13 8-13 8z')}
+function tryPlay(){if(closed)return;const r=au.play();if(r&&r.catch)r.catch(()=>{})}
+const show=()=>{if(!closed)mu.classList.add('on')};['loadeddata','canplay','play'].forEach(ev=>au.addEventListener(ev,show));if(au.readyState>=2)show();
+au.addEventListener('error',()=>{mu.classList.remove('on')});
+au.addEventListener('play',ui);au.addEventListener('pause',ui);au.addEventListener('ended',ui);
+document.getElementById('mp').addEventListener('click',e=>{e.stopPropagation();closed=false;au.paused?tryPlay():au.pause()});
+document.getElementById('mx').addEventListener('click',e=>{e.stopPropagation();closed=true;au.pause();mu.classList.remove('on')});
+const first=()=>{tryPlay();['pointerdown','touchstart','keydown'].forEach(ev=>removeEventListener(ev,first))};
+['pointerdown','touchstart','keydown'].forEach(ev=>addEventListener(ev,first,{passive:true}));
+tryPlay();
 let shown=0,cur=-1,t0=null,capi=-1;const cap=document.getElementById('cap'),capt=document.getElementById('capt'),capl=document.getElementById('capl');
 function frame(now){
  if(t0===null)t0=now;
- const t=(now-t0)/1000;
+ const t=(au&&!au.paused&&au.currentTime>0)?au.currentTime:(now-t0)/1000;
  orbit(reduce?0:t);
  const want=Math.min(108,Math.floor(t/DUR*108)+1);
  while(shown<want){lvl[order[shown%NW]]=Math.min(3,Math.floor(shown/NW)+1);shown++}
