@@ -286,7 +286,7 @@ tryPlay();
 
 document.querySelectorAll('svg[viewBox="-6 -6 972 76"] g').forEach((g,i)=>{const pth=g.querySelector('path[fill="#2F8A3A"]');if(pth){g.querySelectorAll('path').forEach(x=>{x.classList.add('leaf');x.style.animationDelay=(i*0.23%3)+'s'})}else{const c=g.querySelector('circle[stroke-dasharray]');if(c)c.classList.add('spin')}});
 let shown=0,cur=-1,t0=null,capi=-1,capw=[];const cap=document.getElementById('cap'),capt=document.getElementById('capt'),capl=document.getElementById('capl');
-const ST=[3,38];for(let i=0;i<40;i++)ST.push(82+i*8);ST.push(402);const EN=474;
+const ST=[60,71];for(let i=0;i<40;i++)ST.push(82+i*8);ST.push(402);const EN=474;
 function vAt(t){let i=0;while(i+1<ST.length&&t>=ST[i+1])i++;return i}
 au.addEventListener('playing',()=>{started=true;document.body.classList.remove('wait')});
 function frame(now){
@@ -297,8 +297,10 @@ function frame(now){
  const prog=Math.min(1,t/EN);
  const want=Math.min(108,Math.floor(prog*108)+(t>0?1:0));
  while(shown<want){lvl[order[shown%NW]]=Math.min(3,Math.floor(shown/NW)+1);shown++}
- const vi=vAt(Math.max(t,ST[0]));
+ const intro=t<ST[0];
+ const vi=intro?-2:vAt(t);
  cap.style.opacity=t<EN+3?'1':'0';
+ if(intro){if(capi!==-2){capi=-2;capt.textContent='હનુમાન ચાલીસા';capl.classList.remove('in');void capl.offsetWidth;capl.innerHTML='<span class="w lit">॥ श्री हनुमान चालीसा ॥</span>';capl.classList.add('in');capw=[]}requestAnimationFrame(frame);return}
  if(vi!==capi){capi=vi;const v=V[vi];capt.textContent=v[0]||'શ્રી હનુમાન ચાલીસા';
   capl.classList.remove('in');void capl.offsetWidth;
   capl.innerHTML=[v[1],v[2]].map(l=>l.split(' ').map(w=>'<span class="w">'+w+'</span>').join(' ')).join('<br>');
