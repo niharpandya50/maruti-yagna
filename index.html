@@ -300,14 +300,15 @@ const mu={classList:{contains:()=>mb.style.display!=='none'}};let closed=false;
 function ic(){const m=au.muted||au.paused;document.getElementById('mbw').style.display=m?'none':'';document.getElementById('mbs').style.display=m?'':'none';mb.classList.toggle('play',!au.paused&&!au.muted)}
 function tryPlay(){const r=au.play();if(r&&r.catch)r.catch(()=>{})}
 let soundOn=false;const show=()=>{mb.style.display='inline-flex';if(au.paused){if(!soundOn)au.muted=true;tryPlay()}hint()};
-function hint(){document.body.classList.toggle('wait',mb.style.display!=='none'&&(au.paused||au.muted))}
+let tapped=false;function hint(){document.body.classList.toggle('wait',!tapped&&mb.style.display!=='none'&&(au.paused||au.muted))}
 ['loadeddata','canplay','play'].forEach(ev=>au.addEventListener(ev,show));if(au.readyState>=2)show();
 au.addEventListener('error',()=>{mb.style.display='none';document.body.classList.remove('wait')});
 ['play','pause','volumechange','ended'].forEach(ev=>au.addEventListener(ev,()=>{ic();hint()}));
-mb.addEventListener('click',e=>{e.stopPropagation();if(au.paused||au.muted){soundOn=true;au.muted=false;const r=au.play();if(r&&r.then)r.then(()=>{stopListen();ic();hint()}).catch(()=>{au.muted=true;tryPlay();ic();hint()})}else au.muted=true;ic()});
+mb.addEventListener('click',e=>{e.stopPropagation();tapped=true;document.body.classList.remove('wait');if(au.paused||au.muted){soundOn=true;au.muted=false;const r=au.play();if(r&&r.then)r.then(()=>{stopListen();ic();hint()}).catch(()=>{au.muted=true;tryPlay();ic();hint()})}else au.muted=true;ic()});
 const EVS=['click','touchend','pointerup','keydown'];
 function stopListen(){EVS.forEach(ev=>removeEventListener(ev,first,true))}
 function first(e){
+ tapped=true;document.body.classList.remove('wait');
  if(e&&e.target&&e.target.closest&&e.target.closest('#mb'))return;
  soundOn=true;au.muted=false;
  const r=au.play();
