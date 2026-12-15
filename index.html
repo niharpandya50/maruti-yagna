@@ -71,12 +71,24 @@ a{color:#FFD77A;text-decoration:none}
 #mu.play #eq i{animation:eq .9s ease-in-out infinite}
 #eq i:nth-child(2){animation-delay:.2s}#eq i:nth-child(3){animation-delay:.4s}#eq i:nth-child(4){animation-delay:.1s}
 @keyframes eq{0%,100%{height:4px}50%{height:16px}}
+
+#capl .w{color:rgba(255,241,196,.72);text-shadow:0 2px 0 #3A0B05,0 0 10px rgba(0,0,0,.95);transition:color .35s,text-shadow .35s}
+#capl .w.lit{color:#FFE68A;text-shadow:0 2px 0 #3A0B05,0 0 12px rgba(255,170,40,.95),0 0 24px rgba(255,140,20,.6)}
+@keyframes capin{from{opacity:0;transform:translateY(14px) scale(.96);letter-spacing:2px}to{opacity:1;transform:none;letter-spacing:0}}
+#capl.in{animation:capin .8s ease-out}
+@keyframes streak{0%{transform:translateX(-140%) skewX(-22deg)}55%,100%{transform:translateX(320%) skewX(-22deg)}}
+#shine{position:absolute;left:150px;top:690px;width:780px;height:330px;overflow:hidden;pointer-events:none;z-index:3}
+#shine i{position:absolute;top:0;left:0;width:180px;height:100%;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,240,190,.35),rgba(255,255,255,0));animation:streak 5s ease-in-out infinite}
+#tap{position:fixed;left:50%;bottom:max(80px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:61;display:none;align-items:center;gap:10px;padding:10px 20px;border-radius:999px;border:2px solid #E9B949;background:rgba(42,8,4,.95);color:#FFE68A;font:700 16px 'Baloo Bhai 2',sans-serif;box-shadow:0 0 0 0 rgba(255,178,62,.7);animation:pl 1.8s ease-out infinite;white-space:nowrap}
+body.wait #tap{display:flex}
+@keyframes pl{0%{box-shadow:0 0 0 0 rgba(255,178,62,.7)}100%{box-shadow:0 0 0 18px rgba(255,178,62,0)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <audio id="au" src="Chalisa.mp3.mp3" preload="auto"></audio>
 <div id="mu" role="region" aria-label="હનુમાન ચાલીસા સંગીત"><button id="mp" type="button" aria-label="સંગીત ચાલુ / બંધ"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path id="mpi" d="M7 4l13 8-13 8z" fill="#2a0804"></path></svg></button><span id="ml">હનુમાન ચાલીસા</span><span id="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><button id="mx" type="button" aria-label="સંગીત બંધ કરો">×</button></div>
+<div id="tap" role="status"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="#FFC94A"></path><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="#FFC94A" stroke-width="2" fill="none" stroke-linecap="round"></path></svg>સ્ક્રીન પર ટેપ કરો – હનુમાન ચાલીસા શરૂ થશે</div>
 <div id="wrap"><div id="stage"><div id="card">
 
 <div style="position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #2a0804; font-family: 'Rasa', serif; color: #FFF3DC">
@@ -173,7 +185,7 @@ a{color:#FFD77A;text-decoration:none}
         </a></div>
     </div>
   </div>
-<div id="cap" style="position:absolute;left:110px;top:536px;width:860px;z-index:4;padding:4px 10px;text-align:center;opacity:0;transition:opacity .6s"><div id="capt" style="font:700 19px/1.2 'Baloo Bhai 2',sans-serif;color:#FFC94A;text-shadow:0 0 10px rgba(0,0,0,0.95)">શ્રી હનુમાન ચાલીસા</div><div id="capl" style="font:27px/1.4 'Tiro Devanagari Sanskrit',serif;color:#FFF1C4;text-shadow:0 2px 0 #3A0B05,0 0 10px rgba(0,0,0,0.95),0 0 22px rgba(0,0,0,0.85);transition:opacity .5s"></div></div></div>
+<div id="shine" aria-hidden="true"><i></i></div><div id="cap" style="position:absolute;left:110px;top:536px;width:860px;z-index:4;padding:4px 10px;text-align:center;opacity:0;transition:opacity .6s"><div id="capt" style="font:700 19px/1.2 'Baloo Bhai 2',sans-serif;color:#FFC94A;text-shadow:0 0 10px rgba(0,0,0,0.95)">શ્રી હનુમાન ચાલીસા</div><div id="capl" style="font:27px/1.4 'Tiro Devanagari Sanskrit',serif;color:#FFF1C4;text-shadow:0 2px 0 #3A0B05,0 0 10px rgba(0,0,0,0.95),0 0 22px rgba(0,0,0,0.85);transition:opacity .5s"></div></div></div>
 </div></div>
 </div>
 <script>
@@ -258,32 +270,43 @@ const lyr=document.getElementById('lyr');
 if(lyr)lyr.innerHTML=V.map(v=>`<p class="v">${v[0]?`<b>${v[0]}</b>`:''}${v[1]}<br>${v[2]}</p>`).join('');
 const vs=lyr?[...lyr.children]:[],rc=document.getElementById('rc');
 
+let started=false;
 const au=document.getElementById('au'),mu=document.getElementById('mu'),mpi=document.getElementById('mpi');
 let closed=false;
 function ui(){const p=!au.paused;mu.classList.toggle('play',p);mpi.setAttribute('d',p?'M6 4h4v16H6zM14 4h4v16h-4z':'M7 4l13 8-13 8z')}
 function tryPlay(){if(closed)return;const r=au.play();if(r&&r.catch)r.catch(()=>{})}
-const show=()=>{if(!closed)mu.classList.add('on')};['loadeddata','canplay','play'].forEach(ev=>au.addEventListener(ev,show));if(au.readyState>=2)show();
+const show=()=>{if(!closed){mu.classList.add('on');if(au.paused&&!started)document.body.classList.add('wait')}};['loadeddata','canplay','play'].forEach(ev=>au.addEventListener(ev,show));if(au.readyState>=2)show();
 au.addEventListener('error',()=>{mu.classList.remove('on')});
 au.addEventListener('play',ui);au.addEventListener('pause',ui);au.addEventListener('ended',ui);
 document.getElementById('mp').addEventListener('click',e=>{e.stopPropagation();closed=false;au.paused?tryPlay():au.pause()});
-document.getElementById('mx').addEventListener('click',e=>{e.stopPropagation();closed=true;au.pause();mu.classList.remove('on')});
+document.getElementById('mx').addEventListener('click',e=>{e.stopPropagation();closed=true;document.body.classList.remove('wait');au.pause();mu.classList.remove('on')});
 const first=()=>{tryPlay();['pointerdown','touchstart','keydown'].forEach(ev=>removeEventListener(ev,first))};
 ['pointerdown','touchstart','keydown'].forEach(ev=>addEventListener(ev,first,{passive:true}));
 tryPlay();
 
 document.querySelectorAll('svg[viewBox="-6 -6 972 76"] g').forEach((g,i)=>{const pth=g.querySelector('path[fill="#2F8A3A"]');if(pth){g.querySelectorAll('path').forEach(x=>{x.classList.add('leaf');x.style.animationDelay=(i*0.23%3)+'s'})}else{const c=g.querySelector('circle[stroke-dasharray]');if(c)c.classList.add('spin')}});
-let shown=0,cur=-1,t0=null,capi=-1;const cap=document.getElementById('cap'),capt=document.getElementById('capt'),capl=document.getElementById('capl');
+let shown=0,cur=-1,t0=null,capi=-1,capw=[];const cap=document.getElementById('cap'),capt=document.getElementById('capt'),capl=document.getElementById('capl');
+const ST=[3,38];for(let i=0;i<40;i++)ST.push(82+i*8);ST.push(402);const EN=474;
+function vAt(t){let i=0;while(i+1<ST.length&&t>=ST[i+1])i++;return i}
+au.addEventListener('playing',()=>{started=true;document.body.classList.remove('wait')});
 function frame(now){
  if(t0===null)t0=now;
- const t=(au&&!au.paused&&au.currentTime>0)?au.currentTime:(now-t0)/1000;
- orbit(reduce?0:t);
- const want=Math.min(108,Math.floor(t/DUR*108)+1);
+ const noAudio=!mu.classList.contains('on');
+ let t; if(started&&!au.paused) t=au.currentTime; else if(started) t=au.currentTime; else t=noAudio||closed?(now-t0)/1000:0;
+ orbit(reduce?0:(now-t0)/1000);
+ const prog=Math.min(1,t/EN);
+ const want=Math.min(108,Math.floor(prog*108)+(t>0?1:0));
  while(shown<want){lvl[order[shown%NW]]=Math.min(3,Math.floor(shown/NW)+1);shown++}
- if(rc)rc.textContent=shown;
- const vi=Math.min(V.length-1,Math.floor(t/DUR*V.length));
- cap.style.opacity=t<DUR+4?'1':'0';
- if(vi!==capi){capi=vi;const v=V[vi];capt.textContent=v[0]||'શ્રી હનુમાન ચાલીસા';capl.style.opacity='0';setTimeout(()=>{capl.innerHTML=v[1]+'<br>'+v[2];capl.style.opacity='1'},250)}
- if(vs.length&&vi!==cur){if(vs[cur])vs[cur].classList.remove('on');cur=vi;vs[cur].classList.add('on');lyr.scrollTop=vs[cur].offsetTop-lyr.offsetTop-lyr.clientHeight/2+vs[cur].clientHeight/2}
+ const vi=vAt(Math.max(t,ST[0]));
+ cap.style.opacity=t<EN+3?'1':'0';
+ if(vi!==capi){capi=vi;const v=V[vi];capt.textContent=v[0]||'શ્રી હનુમાન ચાલીસા';
+  capl.classList.remove('in');void capl.offsetWidth;
+  capl.innerHTML=[v[1],v[2]].map(l=>l.split(' ').map(w=>'<span class="w">'+w+'</span>').join(' ')).join('<br>');
+  capl.classList.add('in');capw=[...capl.querySelectorAll('.w')]}
+ const s0=ST[vi],s1=vi+1<ST.length?ST[vi+1]:EN;
+ const p=started||noAudio||closed?Math.max(0,Math.min(1,(t-s0)/((s1-s0)*0.92))):0;
+ const lit=Math.ceil(p*capw.length);
+ capw.forEach((w,i)=>w.classList.toggle('lit',i<lit));
  requestAnimationFrame(frame);
 }
 
