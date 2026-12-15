@@ -111,8 +111,8 @@ body.wait #tap{display:flex}
 </style>
 </head>
 <body>
-<audio id="au" src="Chalisa.mp3.mp3" preload="auto"></audio>
-<div id="tap" role="status"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="#FFC94A"></path><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="#FFC94A" stroke-width="2" fill="none" stroke-linecap="round"></path></svg>સ્ક્રીન પર ટેપ કરો – હનુમાન ચાલીસા શરૂ થશે</div>
+<video id="au" src="Chalisa.mp3.mp3" preload="auto" autoplay muted playsinline webkit-playsinline aria-hidden="true" style="position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:0;pointer-events:none"></video>
+<div id="tap" role="status"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="#FFC94A"></path><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="#FFC94A" stroke-width="2" fill="none" stroke-linecap="round"></path></svg>અવાજ માટે સ્ક્રીન પર ટેપ કરો – હનુમાન ચાલીસા ચાલુ છે</div>
 <div id="wrap"><div id="stage"><div id="card">
 
 <div style="position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #2a0804; font-family: 'Rasa', serif; color: #FFF3DC">
@@ -299,21 +299,22 @@ const au=document.getElementById('au'),mb=document.getElementById('mb');
 const mu={classList:{contains:()=>mb.style.display!=='none'}};let closed=false;
 function ic(){const m=au.muted||au.paused;document.getElementById('mbw').style.display=m?'none':'';document.getElementById('mbs').style.display=m?'':'none';mb.classList.toggle('play',!au.paused&&!au.muted)}
 function tryPlay(){const r=au.play();if(r&&r.catch)r.catch(()=>{})}
-const show=()=>{mb.style.display='inline-flex';if(au.paused&&!started)document.body.classList.add('wait')};
+let soundOn=false;const show=()=>{mb.style.display='inline-flex';if(au.paused){if(!soundOn)au.muted=true;tryPlay()}hint()};
+function hint(){document.body.classList.toggle('wait',mb.style.display!=='none'&&(au.paused||au.muted))}
 ['loadeddata','canplay','play'].forEach(ev=>au.addEventListener(ev,show));if(au.readyState>=2)show();
 au.addEventListener('error',()=>{mb.style.display='none';document.body.classList.remove('wait')});
-['play','pause','volumechange','ended'].forEach(ev=>au.addEventListener(ev,ic));
-mb.addEventListener('click',e=>{e.stopPropagation();if(au.paused){au.muted=false;tryPlay()}else au.muted=!au.muted;ic()});
-const first=e=>{if(e&&e.target&&e.target.closest&&e.target.closest('#mb'))return;tryPlay();['pointerdown','touchstart','keydown'].forEach(ev=>removeEventListener(ev,first))};
+['play','pause','volumechange','ended'].forEach(ev=>au.addEventListener(ev,()=>{ic();hint()}));
+mb.addEventListener('click',e=>{e.stopPropagation();if(au.paused||au.muted){au.muted=false;tryPlay()}else au.muted=true;ic()});
+const first=e=>{if(e&&e.target&&e.target.closest&&e.target.closest('#mb')){['pointerdown','touchstart','keydown'].forEach(ev=>removeEventListener(ev,first));return}soundOn=true;au.muted=false;tryPlay();ic();['pointerdown','touchstart','keydown'].forEach(ev=>removeEventListener(ev,first))};
 ['pointerdown','touchstart','keydown'].forEach(ev=>addEventListener(ev,first,{passive:true}));
-tryPlay();
+au.muted=true;tryPlay();
 
 document.querySelectorAll('svg[viewBox="-6 -6 972 76"] g').forEach((g,i)=>{const pth=g.querySelector('path[fill="#2F8A3A"]');if(pth){g.querySelectorAll('path').forEach(x=>{x.classList.add('leaf');x.style.animationDelay=(i*0.23%3)+'s'})}else{const c=g.querySelector('circle[stroke-dasharray]');if(c)c.classList.add('spin')}});
 let shown=0,cur=-1,t0=null,capi=-1,capw=[];const cap=document.getElementById('cap'),capt=document.getElementById('capt'),capl=document.getElementById('capl');
 V.push(['श्लोक','मनोजवं मारुततुल्यवेगं जितेन्द्रियं बुद्धिमतां वरिष्ठम् ।','वातात्मजं वानरयूथमुख्यं श्रीरामदूतं शरणं प्रपद्ये ॥'],['','॥ जय श्री राम ॥','॥ जय हनुमान ॥']);
 const ST=[27.0, 63.25, 74.75, 86.12, 97.5, 103.62, 112.5, 118.25, 124, 129.75, 135.5, 147.0, 161.5, 167.25, 173, 178.75, 184.5, 196.12, 211, 216.62, 222.25, 228.12, 234, 245.5, 260, 265.62, 271.25, 277.0, 282.75, 294.38, 309, 314.88, 320.75, 326.38, 332, 343.62, 358.25, 364.0, 369.75, 381.25, 392.75, 407.25, 418.0, 429.5, 447.0];const EN=471.5;
 function vAt(t){let i=0;while(i+1<ST.length&&t>=ST[i+1])i++;return i}
-au.addEventListener('playing',()=>{started=true;document.body.classList.remove('wait')});
+au.addEventListener('playing',()=>{started=true;hint()});
 function frame(now){
  if(t0===null)t0=now;
  const noAudio=!mu.classList.contains('on');
