@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>મારુતિ યજ્ઞ અને ચોર્યાસી – જીવંત કાર્ડ</title>
 <meta name="claude:search" content="A live, gently animated Gujarati invitation card for a Maruti Yagna and Chorasi feast at a Hanumanji temple. Ram names circle slowly around the Hanumanji photo, the havan fire, diyas and food thali glow and flicker, and temple bells sway. Ram names travel slowly around the gold border, and opening it lets 108 Ram names gather around the Hanumanji photo. Faint rows of Ram names drift in the background, and a small corner control plays or stops the Hanuman Chalisa. Tap buttons to call, open the map, add the date to a calendar or open the Hanuman Chalisa.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="મારુતિ યજ્ઞ અને ચોર્યાસી – ભૂરખિયા હનુમાનજી">
+<meta property="og:description" content="રવિવાર, ૨૭/૧૨/૨૦૨૬ · જમવાનો સમય બપોરે ૧૨:૩૦ · આપ સહપરિવાર સાદર નિમંત્રિત છો">
+<meta property="og:image" content="https://niharpandya50.github.io/maruti-yagna/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://niharpandya50.github.io/maruti-yagna/">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhai+2:wght@500;600;700;800&family=Rasa:wght@500;600;700&family=Tiro+Devanagari+Sanskrit&family=Yatra+One&display=swap">
 <style>
@@ -82,7 +90,7 @@ a{color:#FFD77A;text-decoration:none}
 #tap{position:fixed;left:50%;bottom:max(80px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:61;display:none;align-items:center;gap:10px;padding:10px 20px;border-radius:999px;border:2px solid #E9B949;background:rgba(42,8,4,.95);color:#FFE68A;font:700 16px 'Baloo Bhai 2',sans-serif;box-shadow:0 0 0 0 rgba(255,178,62,.7);animation:pl 1.8s ease-out infinite;white-space:nowrap}
 body.wait #tap{display:flex}
 @keyframes pl{0%{box-shadow:0 0 0 0 rgba(255,178,62,.7)}100%{box-shadow:0 0 0 18px rgba(255,178,62,0)}}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
 </style>
 </head>
 <body>
@@ -193,7 +201,7 @@ body.wait #tap{display:flex}
 const stage=document.getElementById('stage'),card=document.getElementById('card');
 function fit(){const k=stage.clientWidth/1080;card.style.transform='scale('+k+')';stage.style.height=(1920*k)+'px'}
 const ro=new ResizeObserver(fit);ro.observe(stage);fit();
-const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reduce=false;
 document.querySelectorAll('path[fill="url(#hkfl)"],path[fill="#FFF2B0"]').forEach((p,i)=>{p.classList.add('flick');p.style.animationDelay=(i*0.37)+'s'});
 document.querySelectorAll('ellipse[fill="url(#hkgl)"]').forEach(e=>e.classList.add('pulse'));
 document.querySelectorAll('path[stroke="#FFF6DC"]').forEach((p,i)=>{p.classList.add('steam');p.style.animationDelay=(i*0.5)+'s'});
